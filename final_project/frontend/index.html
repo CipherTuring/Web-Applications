@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bienestar YT — Ingresar</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="narrow">
+    <section class="card" id="step-email">
+      <h1>Bienestar YT</h1>
+      <p class="muted">Seguimiento de bienestar para la comunidad Yachay Tech.
+        Ingresa con tu correo institucional; te enviaremos un código.</p>
+      <form id="form-email" novalidate>
+        <label for="email">Correo institucional</label>
+        <input id="email" type="email" autocomplete="email" required
+               placeholder="nombre.apellido@yachaytech.edu.ec">
+        <button class="block" type="submit">Enviar código</button>
+        <p class="msg" id="msg-email" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card hidden" id="step-code">
+      <h1>Revisa tu correo</h1>
+      <p class="muted" id="sent-to"></p>
+      <form id="form-code" novalidate>
+        <label for="code">Código de 6 dígitos</label>
+        <input id="code" class="code" type="text" inputmode="numeric"
+               autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+        <button class="block" type="submit">Ingresar</button>
+        <p class="msg" id="msg-code" role="status" aria-live="polite"></p>
+      </form>
+      <button class="link" id="back" type="button">Usar otro correo o pedir un código nuevo</button>
+    </section>
+  </main>
+  <footer class="disclaimer">
+    Esta aplicación no diagnostica ni reemplaza la atención profesional.
+    En una emergencia llama al <strong>911</strong>.
+  </footer>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

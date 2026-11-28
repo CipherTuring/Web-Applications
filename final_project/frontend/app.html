@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bienestar YT</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app.html">Bienestar YT</a>
+    <nav>
+      <a href="/admin.html" id="nav-admin" class="hidden">Administración</a>
+      <button class="link" id="logout" type="button">Cerrar sesión</button>
+    </nav>
+  </header>
+  <main>
+    <section class="card">
+      <h1 id="hello">Hola</h1>
+      <p>Tu rol: <span class="badge" id="role"></span></p>
+      <p class="muted">Tu identificador en la plataforma es
+        <strong id="pseudonym"></strong>. Tus datos de bienestar se guardan con
+        este seudónimo, separados de tu correo.</p>
+    </section>
+
+    <section class="card" id="next-student">
+      <h2>Próximamente</h2>
+      <p class="muted">Aquí aparecerán el cuestionario inicial (PHQ-9 / GAD-7),
+        tus check-ins y tus tendencias.</p>
+    </section>
+
+    <section class="card hidden" id="next-professional">
+      <h2>Panel profesional</h2>
+      <p class="muted">Tu cuenta está verificada como profesional. Aquí verás a
+        los estudiantes que te den su consentimiento.</p>
+    </section>
+  </main>
+  <footer class="disclaimer">
+    Esta aplicación no diagnostica ni reemplaza la atención profesional.
+    En una emergencia llama al <strong>911</strong>.
+  </footer>
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

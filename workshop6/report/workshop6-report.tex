@@ -2,20 +2,12 @@
 %  Workshop 6 -- Testing & CI/CD
 %  Web Applications -- Semester II 2026
 %
-%  ESQUELETO DEL REPORTE
+%  1. Las capturas se cargan desde  img/  con el nombre de cada caja
+%     (ej.  img/fig01-endpoint-code.png ). Si falta alguna, aparece una
+%     caja gris con la descripcion de lo que debe mostrar.
+%     Extensiones aceptadas: .png, .jpg, .jpeg, .pdf.
 %
-%  1. Compila TAL CUAL, sin imagenes. Cada captura es una caja gris con
-%     el nombre del archivo que espera y la descripcion de lo que debe
-%     mostrar.
-%
-%  2. Para insertar una captura basta con guardarla en  img/  con el
-%     nombre exacto de la caja (ej.  img/fig01-endpoint-code.png ) y
-%     recompilar. Extensiones aceptadas: .png, .jpg, .jpeg, .pdf.
-%
-%  3. Todo lo marcado con \todo{...} (en rojo) es texto pendiente que se
-%     redacta al final, cuando se pida.
-%
-%  4. Compilar con pdfLaTeX (Overleaf: New Project -> Upload Project,
+%  2. Compilar con pdfLaTeX (Overleaf: New Project -> Upload Project,
 %     subiendo este .tex y la carpeta img/).
 % =====================================================================
 
@@ -27,6 +19,7 @@
 \usepackage[margin=2.1cm]{geometry}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage{amssymb}
 \usepackage{listings}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -48,7 +41,6 @@
 \definecolor{codecom}{RGB}{106,115,125}
 \definecolor{phfill}{RGB}{246,246,248}
 \definecolor{phline}{RGB}{170,170,178}
-\definecolor{todored}{RGB}{200,30,30}
 
 \lstdefinestyle{base}{
   backgroundcolor=\color{codebg},
@@ -81,11 +73,6 @@
 \lstdefinestyle{sh}{style=base,language=bash}
 \lstdefinestyle{plain}{style=base,language=}
 \lstset{style=plain}
-
-% ---------------------------------------------------------------------
-%  Texto pendiente
-% ---------------------------------------------------------------------
-\newcommand{\todo}[1]{{\color{todored}\textbf{[TODO:} #1\textbf{]}}}
 
 % ---------------------------------------------------------------------
 %  Marcador de figura: si la imagen existe la inserta, si no dibuja
@@ -132,9 +119,9 @@
 
 \title{\vspace{-1.4cm}\textbf{Workshop 6}\\[0.2em]
 \large Testing \& CI/CD}
-\author{Ismael Paredes \todo{other group members}\\[0.1em]
+\author{Ismael Paredes\\[0.1em]
 \normalsize Web Applications --- Semester II 2026 --- Prof. Francisco Hidrobo}
-\date{\todo{submission date}}
+\date{November 23, 2026}
 
 \begin{document}
 
@@ -150,11 +137,11 @@
 \footnotesize
 \begin{tabular}{@{}ll@{\hspace{1.5cm}}ll@{}}
 \toprule
-Group members & Ismael Paredes, \todo{others} & Python & \todo{version} \\
-Course & Web Applications --- Sem. II 2026 & FastAPI & \todo{version} \\
-Workshop & No. 6 --- Testing \& CI/CD & pytest & \todo{version} \\
-Workshop date & October 30, 2026 & Ruff & \todo{version} \\
-OS & Windows 11 Home (10.0.26200) & Hosting & Render (Free) \\
+Student & Ismael Paredes (individual) & Python & 3.12.10 \\
+Course & Web Applications --- Sem. II 2026 & FastAPI & 0.165.0 (Uvicorn 0.54.0) \\
+Workshop & No. 6 --- Testing \& CI/CD & pytest & 9.2.0 (httpx2 2.16.2) \\
+Workshop date & October 30, 2026 & Ruff & 0.17.6 \\
+OS & Windows 11 Home (10.0.26200) & Hosting & Render (Free instance) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -167,13 +154,13 @@ OS & Windows 11 Home (10.0.26200) & Hosting & Render (Free) \\
 \begin{tabularx}{\textwidth}{@{}lX@{}}
 \toprule
 GitHub repository & \url{https://github.com/CipherTuring/Web-Applications} \\
-Pull request & \todo{PR URL} \\
-Actions run --- first passing run on the PR & \todo{run URL} \\
-Actions run --- lint failure & \todo{run URL} \\
-Actions run --- test failure & \todo{run URL} \\
-Actions run --- passing run after fixes & \todo{run URL} \\
-Actions run --- \texttt{main} after merge & \todo{run URL} \\
-Public API URL & \todo{Render URL} \\
+Pull request & \url{https://github.com/CipherTuring/Web-Applications/pull/1} \\
+Actions run \#1 --- first passing run on the PR & \url{https://github.com/CipherTuring/Web-Applications/actions/runs/45205741401} \\
+Actions run \#2 --- lint failure & \url{https://github.com/CipherTuring/Web-Applications/actions/runs/45229494773} \\
+Actions run \#4 --- test failure & \url{https://github.com/CipherTuring/Web-Applications/actions/runs/45231859120} \\
+Actions run \#5 --- passing run after fixes & \url{https://github.com/CipherTuring/Web-Applications/actions/runs/45233361531} \\
+Actions run \#6 --- \texttt{main} after merge & \url{https://github.com/CipherTuring/Web-Applications/actions/runs/45234683395} \\
+Public API URL & \url{https://web-applications-dsif.onrender.com} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -182,28 +169,132 @@ Public API URL & \todo{Render URL} \\
 \section{Project and Technology Overview}
 % =====================================================================
 
-\todo{Short description of the API, the stack (FastAPI, Uvicorn, pytest +
-TestClient, Ruff, GitHub Actions, Render) and why the API is self-contained.}
+The project is a small REST API written with \textbf{FastAPI} that lives in
+the \texttt{workshop6/} folder of the course repository. It exposes a product
+catalog and a health endpoint. The data is held in memory, so the API has
+no external dependencies: it runs the same way on the development machine,
+inside a GitHub Actions runner and on the hosting provider, with no database
+or credentials to configure. That keeps the focus of the workshop on the
+pipeline rather than on infrastructure.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Component & Role in the project \\
+\midrule
+FastAPI + Uvicorn & Web framework and ASGI server that run the API. \\
+pytest + \texttt{TestClient} & Automated API tests. \texttt{TestClient} (backed by httpx2) sends real HTTP requests to the app in-process, without starting a server. \\
+Ruff & Linter (pyflakes, pycodestyle, import order) and formatter check: the static-analysis step. \\
+GitHub Actions & Runs \texttt{lint} and \texttt{test} on every pull request to \texttt{main} and every push to \texttt{main}. \\
+GitHub ruleset & Makes \texttt{lint} and \texttt{test} required status checks on \texttt{main}. \\
+Render & Hosts the API from \texttt{main} and deploys only after the CI checks pass. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{lstlisting}[style=plain]
-TODO: workshop6/ directory tree
+Web-Applications/
+|-- .github/
+|   `-- workflows/
+|       `-- ci.yml            # CI pipeline (repository root)
+`-- workshop6/
+    |-- app/
+    |   |-- __init__.py
+    |   `-- main.py           # FastAPI app: GET /health, GET /api/products
+    |-- tests/
+    |   |-- __init__.py
+    |   `-- test_main.py      # pytest API tests
+    |-- pyproject.toml        # Ruff and pytest configuration
+    `-- requirements.txt      # pinned dependencies
 \end{lstlisting}
+
+\texttt{pyproject.toml} enables the Ruff rule families \texttt{E}/\texttt{W}
+(pycodestyle), \texttt{F} (pyflakes: unused imports, undefined names) and
+\texttt{I} (import order), and tells pytest to collect tests from
+\texttt{tests/} with the project folder on the import path. The dependency
+versions are pinned in \texttt{requirements.txt}, so the local environment,
+the CI runner and Render install exactly the same packages.
 
 % =====================================================================
 \section{Selected API Endpoint}
 % =====================================================================
 
-\todo{Which endpoint was selected (\texttt{GET /api/products}), what it
-returns, and the small change made on the feature branch
-(\texttt{GET /health}).}
+The selected endpoint is \textbf{\texttt{GET /api/products}}, which returns the
+product catalog as a JSON array. Each product has an \texttt{id}, a
+\texttt{name} and a \texttt{price}. It was committed to \texttt{main} as the
+starting point of the workshop, together with three tests.
 
-\begin{lstlisting}[style=py]
-# TODO: app/main.py
+The \emph{small meaningful change} made on the feature branch was a new
+\textbf{\texttt{GET /health}} endpoint that returns \texttt{\{"status": "ok"\}},
+plus its test. A health endpoint is a common requirement for a deployed
+service: the hosting platform polls it to decide whether the service is
+alive, and Render was configured to use it exactly that way.
+
+\begin{lstlisting}[style=py,title={\footnotesize\texttt{workshop6/app/main.py}}]
+from fastapi import FastAPI
+
+app = FastAPI(title="Workshop 6 Products API")
+
+
+PRODUCTS = [
+    {"id": 1, "name": "Mechanical Keyboard", "price": 79.90},
+    {"id": 2, "name": "Wireless Mouse", "price": 24.50},
+    {"id": 3, "name": "27-inch Monitor", "price": 229.00},
+]
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/products")
+def list_products():
+    return PRODUCTS
 \end{lstlisting}
 
-\begin{lstlisting}[style=py]
-# TODO: tests/test_main.py
+\begin{lstlisting}[style=py,title={\footnotesize\texttt{workshop6/tests/test\_main.py}}]
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_health_returns_ok():
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_list_products_returns_200():
+    response = client.get("/api/products")
+
+    assert response.status_code == 200
+
+
+def test_list_products_returns_all_products():
+    response = client.get("/api/products")
+
+    assert len(response.json()) == 3
+
+
+def test_each_product_has_id_name_and_price():
+    products = client.get("/api/products").json()
+
+    for product in products:
+        assert set(product) == {"id", "name", "price"}
+        assert isinstance(product["price"], float)
 \end{lstlisting}
+
+The tests check the HTTP contract of the API, not its internals: the
+status code, the number of items, the exact set of fields and the type of the
+price, and the exact body of \texttt{/health}. If the response changes shape,
+a test fails, which is exactly what the second intentional failure
+demonstrates.
 
 % =====================================================================
 \section{CI Workflow}
@@ -211,145 +302,278 @@ returns, and the small change made on the feature branch
 
 \subsection{Workflow file}
 
-\begin{lstlisting}[style=yml]
-# TODO: .github/workflows/ci.yml
+\begin{lstlisting}[style=yml,title={\footnotesize\texttt{.github/workflows/ci.yml}}]
+name: Web Applications CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+defaults:
+  run:
+    working-directory: workshop6
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: workshop6/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Ruff lint
+        run: ruff check .
+      - name: Ruff format check
+        run: ruff format --check .
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: workshop6/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: pytest -v
 \end{lstlisting}
 
 \subsection{Explanation of the checks}
 
-\todo{Triggers (\texttt{pull\_request} and \texttt{push} to \texttt{main}),
-the \texttt{lint} job (Ruff check + format check), the \texttt{test} job
-(pytest), why they are independent jobs, and how the ruleset on
-\texttt{main} turns them into required status checks.}
+\begin{itemize}
+  \item \textbf{Triggers.} The workflow runs on every \texttt{pull\_request}
+  that targets \texttt{main} (to validate a change \emph{before} it is merged)
+  and on every \texttt{push} to \texttt{main} (to validate the merged result,
+  which is what gets deployed). Pushes to feature branches alone do not run
+  it; the pull request does.
+  \item \textbf{Working directory.} The workflow file must live in the
+  repository root, but the API lives in \texttt{workshop6/}. The
+  \texttt{defaults.run.working-directory} key makes every \texttt{run} step
+  execute inside that folder.
+  \item \textbf{\texttt{lint} job (static analysis).} \texttt{ruff check .}
+  finds problems without running the code: unused imports, undefined names,
+  style errors and unsorted imports. \texttt{ruff format --check .} fails if any
+  file is not formatted the way the formatter would write it. Neither command
+  modifies files in CI; they only report and return a non-zero exit code.
+  \item \textbf{\texttt{test} job (automated API tests).}
+  \texttt{pytest -v} runs the four tests and lists each one with its result.
+  \item \textbf{Independent jobs.} \texttt{lint} and \texttt{test} run in
+  parallel on separate runners with no dependency between them. That way a
+  lint error does not hide a test failure (and vice versa), and the pull
+  request shows exactly which kind of check broke. Both failures in this
+  workshop show it: one turned only \texttt{lint} red, the other only
+  \texttt{test}.
+  \item \textbf{Setup.} \texttt{actions/checkout} downloads the commit being
+  validated. \texttt{actions/setup-python} installs Python 3.12 and caches
+  pip downloads keyed on \texttt{requirements.txt}, so later runs install
+  dependencies faster.
+  \item \textbf{Gate.} The job names \texttt{lint} and \texttt{test} are
+  registered as \emph{required status checks} in the \texttt{protect-main}
+  ruleset (Figure~\ref{fig:fig07-branch-ruleset}). A pull request into
+  \texttt{main} cannot be merged until both are green, and nobody, not even
+  the repository owner, can push to \texttt{main} directly.
+\end{itemize}
 
 % =====================================================================
 \section{Chronological Evidence}
 % =====================================================================
+
+All the steps took place on November 23, 2026, on the feature branch
+\texttt{feature/health-endpoint} and pull request \#1. The base API had been
+committed to \texttt{main} beforehand.
 
 % ---------------------------------------------------------------------
 \subsection{Stage 1 --- Local change on a feature branch}
 % ---------------------------------------------------------------------
 
 \evidence{\textwidth}{5cm}{fig01-endpoint-code}{%
-VS Code showing the change on branch \texttt{feature/health-endpoint}:
-the new \texttt{GET /health} endpoint in \texttt{app/main.py} and its test
-in \texttt{tests/test\_main.py} (diff view or both files side by side).}
-{\todo{caption}}
+VS Code showing the change on branch \texttt{feature/health-endpoint}.}
+{Source Control diff of the change on \texttt{feature/health-endpoint}.}
 
-\todo{Explanation of Figure~\ref{fig:fig01-endpoint-code}.}
+Before anything is pushed, the change is reviewed locally. The diff shows
+the new \texttt{GET /health} endpoint added to \texttt{app/main.py}. The
+Source Control panel lists the three files touched by the change:
+\texttt{app/main.py}, \texttt{tests/test\_main.py} (new test) and
+\texttt{.github/workflows/ci.yml} (new workflow).
 
 \evidence{\textwidth}{5cm}{fig02-local-run}{%
-Terminal running \texttt{uvicorn app.main:app --reload} with the request
-log, next to the browser at \texttt{http://127.0.0.1:8000/health}
-showing \texttt{\{"status": "ok"\}}.}
-{\todo{caption}}
+Uvicorn running locally and the browser at \texttt{/health}.}
+{The new endpoint running locally with Uvicorn.}
 
-\todo{Explanation of Figure~\ref{fig:fig02-local-run}.}
+The API is started with \texttt{uvicorn app.main:app --reload} and the new
+endpoint is requested from the browser. It answers
+\texttt{\{"status":"ok"\}}, and the Uvicorn log records
+\texttt{"GET /health HTTP/1.1" 200 OK}. This confirms the endpoint works
+manually before it is tested automatically.
 
 \evidence{\textwidth}{5cm}{fig03-local-checks}{%
-Terminal with the local checks passing: \texttt{ruff check .},
-\texttt{ruff format --check .} and \texttt{pytest -v} with every test
-\texttt{PASSED}.}
-{\todo{caption}}
+Local Ruff and pytest output.}
+{The same checks the CI runs, executed locally before pushing.}
 
-\todo{Explanation of Figure~\ref{fig:fig03-local-checks}.}
+Running \texttt{ruff check .}, \texttt{ruff format --check .} and
+\texttt{pytest -v} locally gives \texttt{All checks passed!},
+\texttt{4 files already formatted} and \texttt{4 passed}. Because the CI
+executes exactly these commands, a local pass is a good predictor of a green
+run, and problems are caught before they reach GitHub.
 
 \evidence{\textwidth}{5cm}{fig04-git-push}{%
-Terminal with \texttt{git checkout -b feature/health-endpoint},
-\texttt{git add}, \texttt{git commit} and \texttt{git push -u origin
-feature/health-endpoint}, including the push output.}
-{\todo{caption}}
+Git add, status, commit and push of the feature branch.}
+{Commit and push of \texttt{feature/health-endpoint}.}
 
-\todo{Explanation of Figure~\ref{fig:fig04-git-push}.}
+The three files are staged by path, checked with \texttt{git status --short}
+and committed as \texttt{63de13a} (\emph{feat: add GET /health endpoint and
+CI workflow}). The branch is then pushed with
+\texttt{git push -u origin feature/health-endpoint}. GitHub answers with
+the link to open a pull request for the new branch.
 
 % ---------------------------------------------------------------------
 \subsection{Stage 2 --- Pull request and first CI run}
 % ---------------------------------------------------------------------
 
 \evidence{\textwidth}{5.5cm}{fig05-pr-opened}{%
-GitHub pull request page \texttt{feature/health-endpoint} $\rightarrow$
-\texttt{main}: title, description and the checks section with the
-\texttt{lint} and \texttt{test} jobs.}
-{\todo{caption}}
+Pull request page with the checks section.}
+{Pull request \#1 with both checks passing.}
 
-\todo{Explanation of Figure~\ref{fig:fig05-pr-opened}.}
+Opening pull request \#1 (\texttt{feature/health-endpoint} $\rightarrow$
+\texttt{main}) triggered the workflow through the \texttt{pull\_request}
+event. Both checks, \texttt{Web Applications CI / lint} and
+\texttt{Web Applications CI / test}, are reported directly on the pull
+request, where the reviewer sees them next to the merge button.
 
 \evidence{\textwidth}{5.5cm}{fig06-actions-pass}{%
-GitHub Actions run summary for the PR: workflow name, triggering event
-and commit, and both jobs (\texttt{lint}, \texttt{test}) in green, with
-one job expanded showing its steps.}
-{\todo{caption}}
+Actions run with both jobs green.}
+{Actions run \#1: \texttt{lint} and \texttt{test} green on commit
+\texttt{63de13a}.}
 
-\todo{Explanation of Figure~\ref{fig:fig06-actions-pass}.}
+The run details show the two jobs running in parallel and the steps of each
+one: checkout, Python setup, dependency installation and the check itself.
+The \texttt{Run tests} step shows the four tests passing on the Ubuntu runner,
+the same result as locally in Figure~\ref{fig:fig03-local-checks}.
 
-\evidence{\textwidth}{5.5cm}{fig07-branch-ruleset}{%
-Repository Settings $\rightarrow$ Rules $\rightarrow$ Rulesets: ruleset
-targeting \texttt{main} with ``Require a pull request'', ``Require status
-checks to pass'' (\texttt{lint}, \texttt{test}) and ``Block force
-pushes'' enabled.}
-{\todo{caption}}
+\evidence{\textwidth}{4cm}{fig07-branch-ruleset}{%
+Repository rulesets page.}
+{Ruleset \texttt{protect-main}: active, 4 branch rules, targeting 1 branch.}
 
-\todo{Explanation of Figure~\ref{fig:fig07-branch-ruleset}.}
+After the first run, when GitHub already knew the \texttt{lint} and
+\texttt{test} check names, the ruleset \texttt{protect-main} was created
+and activated for the default branch. Its four rules are:
+\begin{itemize}
+  \item restrict deletions;
+  \item block force pushes;
+  \item require a pull request before merging (0 required approvals,
+  because this is an individual project and GitHub does not let an author
+  approve their own pull request);
+  \item require the status checks \texttt{lint} and \texttt{test} to pass.
+\end{itemize}
+The bypass list was left empty. This is the protection that section 4 of the
+assignment asks for: without it, a red pipeline is only a warning.
 
 % ---------------------------------------------------------------------
 \subsection{Stage 3 --- Intentional failure 1: lint}
 % ---------------------------------------------------------------------
 
-\evidence{\textwidth}{5.5cm}{fig08-lint-fail-checks}{%
-Pull request page after pushing the lint violation: \texttt{lint} job
-failed (red), \texttt{test} job passed, and the merge box showing that
-merging is blocked.}
-{\todo{caption}}
+The first intentional failure was an \texttt{import os} added at the top of
+\texttt{app/main.py} and never used (commit \texttt{1723b72}). The import
+was placed in its correct position, so that Ruff would report exactly one
+problem (unused import) and not an import-order error as well. The code
+still runs, and the tests still pass.
 
-\todo{Explanation of Figure~\ref{fig:fig08-lint-fail-checks}.}
+\evidence{\textwidth}{5.5cm}{fig08-lint-fail-checks}{%
+Pull request with the lint check failing and merging blocked.}
+{Run \#2: \texttt{lint} failing, \texttt{test} passing, merge blocked.}
+
+The pull request now shows \texttt{lint} failing and \texttt{test} still
+passing, and the merge box reports that merging is blocked because a
+required check failed. This is the ruleset from
+Figure~\ref{fig:fig07-branch-ruleset} doing its job: the code works, but it
+does not meet the quality bar, so it cannot reach \texttt{main}.
 
 \evidence{\textwidth}{5cm}{fig09-lint-fail-log}{%
-Log of the failed \texttt{lint} job, expanded on the Ruff step: the
-\texttt{F401} error with file, line and the unused import, and the
-non-zero exit code.}
-{\todo{caption}}
+Log of the failed lint job.}
+{Log of the \texttt{Ruff lint} step in run \#2: \texttt{F401} unused import.}
 
-\todo{Explanation of Figure~\ref{fig:fig09-lint-fail-log}.}
+The log identifies the problem precisely: rule \texttt{F401}, \texttt{`os`
+imported but unused}, at \texttt{app/main.py:1:8}, followed by
+\texttt{Found 1 error}. Ruff exited with a non-zero code, which is what
+marks the step, the job and the check as failed.
 
 \evidence{\textwidth}{4.5cm}{fig10-lint-fix-local}{%
-Diff removing the unused import and the terminal with \texttt{ruff check .}
-passing locally before pushing the fix.}
-{\todo{caption}}
+Diff of the fix and local Ruff output.}
+{Fix for the lint failure, verified locally before pushing.}
 
-\todo{Explanation of Figure~\ref{fig:fig10-lint-fix-local}.}
+The fix removes the unused import, as the log indicated. Before pushing,
+\texttt{ruff check .} was run locally again and returned
+\texttt{All checks passed!}. The fix was pushed as \texttt{122eab5}
+(\emph{fix: remove unused import flagged by Ruff (F401)}), and run \#3 turned
+both checks green again.
 
 % ---------------------------------------------------------------------
 \subsection{Stage 4 --- Intentional failure 2: test}
 % ---------------------------------------------------------------------
 
-\evidence{\textwidth}{5.5cm}{fig11-test-fail-checks}{%
-Pull request page after pushing the behaviour change: \texttt{lint}
-passed, \texttt{test} failed, merging blocked.}
-{\todo{caption}}
+The second failure was a change in behavior rather than in style:
+\texttt{/health} was modified to return \texttt{\{"status": "healthy"\}}
+instead of \texttt{\{"status": "ok"\}} (commit \texttt{08a4251}). This code
+is perfectly valid for Ruff, but it breaks the contract that the test
+defines. Commit \texttt{08a4251} was pushed together with \texttt{8ebfd15}
+(which accidentally added the screenshots taken so far), so GitHub ran the
+workflow once, on the newest commit of the push: run \#4 on
+\texttt{8ebfd15}, which still contained the faulty endpoint.
 
-\todo{Explanation of Figure~\ref{fig:fig11-test-fail-checks}.}
+\evidence{\textwidth}{5.5cm}{fig11-test-fail-checks}{%
+Pull request with the test check failing and merging blocked.}
+{Run \#4: \texttt{lint} passing, \texttt{test} failing, merge blocked.}
+
+This time the pattern is reversed: \texttt{lint} is green and
+\texttt{test} is red. The two failures are therefore clearly distinct: one
+was caught by static analysis without running the code, the other only by
+executing it. Merging is blocked again.
 
 \evidence{\textwidth}{5cm}{fig12-test-fail-log}{%
-Log of the failed \texttt{test} job, expanded on the pytest step: the
-failing test name and the \texttt{AssertionError} with expected vs.\ actual
-value.}
-{\todo{caption}}
+Log of the failed test job.}
+{Log of the \texttt{Run tests} step in run \#4: \texttt{AssertionError} in
+\texttt{test\_health\_returns\_ok}.}
 
-\todo{Explanation of Figure~\ref{fig:fig12-test-fail-log}.}
+pytest reports \texttt{1 failed, 3 passed}. It names the failing test
+(\texttt{test\_health\_returns\_ok}), points at the assertion
+\texttt{assert response.json() == \{"status": "ok"\}} and shows the
+difference between expected and actual:
+\texttt{\{'status': 'healthy'\} != \{'status': 'ok'\}}. The products tests are
+unaffected, which narrows the problem down to the health endpoint.
 
 \evidence{\textwidth}{5.5cm}{fig13-fix-pass-run}{%
-GitHub Actions run for the fix commit: both jobs green again.}
-{\todo{caption}}
+Actions run after the fix, both jobs green.}
+{Run \#5: both checks green after restoring the \texttt{/health} response.}
 
-\todo{Explanation of Figure~\ref{fig:fig13-fix-pass-run}.}
+The endpoint was restored to return \texttt{"ok"}, the four tests were run
+locally again, and the fix was pushed as \texttt{76038b4}. The commit message
+(\emph{added}) is not descriptive; this commit also added two screenshots.
+Run \#5 shows both jobs green again.
 
 \evidence{\textwidth}{5.5cm}{fig14-pr-commit-history}{%
-Commits tab (or timeline) of the pull request listing every commit in
-order with its check status: pass, lint failure, lint fix, test failure,
-test fix.}
-{\todo{caption}}
+Commits tab of the pull request with the status of each commit.}
+{Commit history of pull request \#1 with the check result of each commit.}
 
-\todo{Explanation of Figure~\ref{fig:fig14-pr-commit-history}.}
+The Commits tab summarizes the whole investigation:
+\begin{itemize}
+  \item \texttt{63de13a} \checkmark\ 2/2: change and workflow;
+  \item \texttt{1723b72} $\times$ 1/2: lint violation;
+  \item \texttt{122eab5} \checkmark\ 2/2: lint fix;
+  \item \texttt{08a4251} (no checks): test failure, pushed together with the next commit;
+  \item \texttt{8ebfd15} $\times$ 1/2: still contains the test failure;
+  \item \texttt{76038b4} \checkmark\ 2/2: test fix.
+\end{itemize}
 
 \subsection*{Failure summary}
 
@@ -360,8 +584,15 @@ test fix.}
 \toprule
 Failure & What was broken & What the log showed & How it was corrected \\
 \midrule
-Lint & \todo{} & \todo{} & \todo{} \\
-Test & \todo{} & \todo{} & \todo{} \\
+Lint (run \#2) &
+An unused \texttt{import os} in \texttt{app/main.py}. The code still worked and the tests passed. &
+Ruff \texttt{F401}: \texttt{`os` imported but unused} at \texttt{app/main.py:1:8}; \texttt{Found 1 error}; job exited with code 1. &
+Removed the import, ran \texttt{ruff check .} locally, pushed \texttt{122eab5}; run \#3 green. \\
+\addlinespace
+Test (run \#4) &
+\texttt{/health} returned \texttt{"healthy"} instead of \texttt{"ok"}: valid code, broken API contract. &
+pytest: \texttt{test\_health\_returns\_ok} failed with \texttt{AssertionError: \{'status': 'healthy'\} == \{'status': 'ok'\}}; \texttt{1 failed, 3 passed}. &
+Restored \texttt{"ok"}, ran \texttt{pytest -v} locally, pushed \texttt{76038b4}; run \#5 green. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -371,61 +602,201 @@ Test & \todo{} & \todo{} & \todo{} \\
 % ---------------------------------------------------------------------
 
 \evidence{\textwidth}{5.5cm}{fig15-pr-merged}{%
-Pull request in the \emph{Merged} state, with all checks green and the
-merge commit into \texttt{main}.}
-{\todo{caption}}
+Pull request in the Merged state.}
+{Pull request \#1 merged into \texttt{main} after all checks passed.}
 
-\todo{Explanation of Figure~\ref{fig:fig15-pr-merged}.}
+With both required checks green on the last commit, the merge button became
+available and the pull request was merged with a merge commit,
+\texttt{a3b8048}. GitHub only allowed the merge because the conditions of
+the ruleset were met.
 
 \evidence{\textwidth}{5.5cm}{fig16-main-run-pass}{%
-GitHub Actions run triggered by the \texttt{push} event on \texttt{main}
-(the merge commit), with both jobs green.}
-{\todo{caption}}
+Actions run on main triggered by the merge.}
+{Run \#6: the merge commit \texttt{a3b8048} validated on \texttt{main}
+(\texttt{push} event).}
 
-\todo{Explanation of Figure~\ref{fig:fig16-main-run-pass}.}
+The merge is a \texttt{push} to \texttt{main}, so the workflow ran once more,
+this time on the exact code that will be deployed. Both jobs passed. This run
+is the evidence that \texttt{main} is in a releasable state: this build is
+ready for delivery.
 
 % ---------------------------------------------------------------------
 \subsection{Stage 6 --- Deployment}
 % ---------------------------------------------------------------------
 
-\evidence{\textwidth}{5.5cm}{fig17-render-config}{%
-Render Web Service settings: repository and branch \texttt{main}, root
-directory \texttt{workshop6}, build and start commands, Free instance and
-Auto-Deploy set to ``After CI Checks Pass''.}
-{\todo{caption}}
+The API was deployed to a free Render Web Service connected to the GitHub
+repository, with the following configuration:
 
-\todo{Explanation of Figure~\ref{fig:fig17-render-config}.}
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Setting & Value \\
+\midrule
+Branch & \texttt{main} \\
+Root directory & \texttt{workshop6} \\
+Build command & \texttt{pip install -r requirements.txt} \\
+Start command & \texttt{uvicorn app.main:app --host 0.0.0.0 --port \$PORT} \\
+Environment variable & \texttt{PYTHON\_VERSION=3.12.10} (no secrets are needed) \\
+Health check path & \texttt{/health} \\
+Auto-deploy & After CI checks pass \\
+Instance & Free, region Ohio (US East) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\evidence{\textwidth}{5.5cm}{fig17-render-config}{%
+Render Web Service page.}
+{Render Web Service \texttt{Web-Applications}: repository, branch
+\texttt{main}, commit \texttt{a3b8048}, status Live.}
+
+The service page shows the connected repository
+(\texttt{CipherTuring/Web-Applications}), the branch \texttt{main}, the
+deployed commit \texttt{a3b8048} (the merge commit validated in
+Figure~\ref{fig:fig16-main-run-pass}), the Python 3 runtime, the Free
+instance and the public URL. The service status is \emph{Live}.
 
 \evidence{\textwidth}{5.5cm}{fig18-render-deploy-live}{%
-Render Events / deploy log: deploy triggered by the \texttt{main} merge
-commit, build and start output, and the service status \emph{Live}.}
-{\todo{caption}}
+Render deploy page and logs.}
+{Render deploy of \texttt{a3b8048}: succeeded and live after 42.6\,s.}
 
-\todo{Explanation of Figure~\ref{fig:fig18-render-deploy-live}.}
+The deploy of commit \texttt{a3b8048} finished on November 23, 2026 at
+1:42:31~PM (GMT-5) in 42.6\,s. The log shows \texttt{Your service is live} and
+the primary URL, followed by periodic \texttt{GET /health} requests answered
+with \texttt{200 OK}: Render probing the health endpoint added in this
+workshop. The single \texttt{GET /} \texttt{404} is expected, because the API
+defines no root route.
 
-\evidence{\textwidth}{5cm}{fig19-public-endpoint}{%
-Browser at the public URL \texttt{https://<service>.onrender.com/api/products}
-(and/or \texttt{/health}) returning the JSON response.}
-{\todo{caption}}
+% fig19: salida real de curl contra la URL publica (2026-11-23 19:06 UTC),
+% en lugar de una captura de pantalla.
+\begin{figure}[H]
+\centering
+\begin{minipage}{\textwidth}
+\begin{lstlisting}[style=sh]
+$ curl -i https://web-applications-dsif.onrender.com/health
+HTTP/1.1 200 OK
+Date: Mon, 23 Nov 2026 19:06:03 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
 
-\todo{Explanation of Figure~\ref{fig:fig19-public-endpoint}.}
+{"status":"ok"}
+
+$ curl -i https://web-applications-dsif.onrender.com/api/products
+HTTP/1.1 200 OK
+Date: Mon, 23 Nov 2026 19:06:03 GMT
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Server: cloudflare
+
+[{"id":1,"name":"Mechanical Keyboard","price":79.9},{"id":2,"name":"Wireless Mouse","price":24.5},{"id":3,"name":"27-inch Monitor","price":229.0}]
+\end{lstlisting}
+\end{minipage}
+\caption{Public endpoint responses from the Render deployment
+(\texttt{curl} output, November 23, 2026, 19:06 UTC).}
+\label{fig:fig19-public-endpoint}
+\end{figure}
+
+Both endpoints answer over HTTPS from the public URL with \texttt{200 OK} and
+\texttt{application/json}. The bodies match what the tests assert:
+\texttt{\{"status":"ok"\}} for \texttt{/health} and the three products, each
+with \texttt{id}, \texttt{name} and \texttt{price}, for \texttt{/api/products}.
+The evidence is the verbatim terminal output of \texttt{curl}.
 
 % =====================================================================
 \section{CI vs.\ Continuous Delivery vs.\ Continuous Deployment}
 % =====================================================================
 
-\todo{Definition of each practice and how this pipeline maps to them:
-Actions (CI), always-deployable \texttt{main} (Delivery), Render
-auto-deploy after checks pass (Deployment), and the ruleset as the gate.}
+The three terms describe successive levels of automation. Each one includes
+the previous one.
+
+\begin{itemize}
+  \item \textbf{Continuous Integration (CI)} means that every change is
+  integrated into the shared branch frequently and is verified automatically
+  each time: the code is built, analyzed and tested. The goal is to detect
+  defects as close as possible to the commit that introduced them. In this
+  project, CI is the GitHub Actions workflow: every pull request and every
+  push to \texttt{main} runs \texttt{lint} and \texttt{test}. Runs \#2 and
+  \#4 show CI catching two different kinds of defect within a minute of the
+  push, before they reached \texttt{main}.
+
+  \item \textbf{Continuous Delivery} goes one step further: every change
+  that passes the pipeline leaves the main branch in a state that
+  \emph{can} be released to production at any moment, but the release itself
+  is a manual decision. Here, the ruleset guarantees that \texttt{main} only
+  receives code that passed both checks, and run \#6 validates the merged
+  result. If auto-deploy were turned off in Render, releasing would take a
+  single click on \emph{Manual Deploy}. That would be Continuous Delivery.
+
+  \item \textbf{Continuous Deployment} removes that manual step: every
+  change that passes the pipeline is released to production automatically.
+  Render is connected to \texttt{main} with auto-deploy set to
+  \emph{After CI checks pass}, so a merge that turns the checks green goes
+  live with no human action. That is Continuous Deployment.
+\end{itemize}
+
+The key point, which section 4 of the assignment stresses, is that automatic
+deployment is only safe if it is \emph{gated} by the tests. Deploying every
+push to \texttt{main} proves nothing on its own. In this pipeline the gate
+exists in two places: the ruleset stops untested code from entering
+\texttt{main}, and Render waits for the CI checks of each commit before
+deploying it. A red check therefore blocks both the merge path and the
+deployment path, as runs \#2 and \#4 demonstrated for the merge.
 
 % =====================================================================
 \section{Conclusions and Limitations}
 % =====================================================================
 
 \subsection*{Conclusions}
-\todo{Conclusions.}
+\begin{itemize}
+  \item A minimal workflow with one static-analysis job and one test job was
+  enough to catch two different classes of defect automatically: a code
+  quality problem (unused import) and a behavior regression (changed API
+  response).
+  \item Keeping \texttt{lint} and \texttt{test} as separate jobs made each
+  failure easy to diagnose: the pull request showed at a glance which check
+  broke, and each log pointed to the exact file, line and assertion.
+  \item The workflow becomes a real gate only through the ruleset. Without
+  required status checks, the failing runs would have been warnings, and the
+  broken code could still have been merged.
+  \item Running the same commands locally before pushing (Ruff and pytest)
+  made the CI results predictable and kept the feedback loop short.
+  \item Connecting Render to \texttt{main} with deployment conditioned on the
+  CI checks completes the path from commit to public URL, with every step
+  validated automatically.
+\end{itemize}
 
 \subsection*{Limitations}
-\todo{Limitations.}
+\begin{itemize}
+  \item \textbf{In-memory data.} The catalog is a Python list, so there is no
+  persistence and no database layer to test. This was a deliberate choice to
+  keep the pipeline independent of infrastructure. A real project would add a
+  database service to the CI job (or a test database) and integration tests.
+  \item \textbf{Small test suite.} Four tests cover the HTTP contract of two
+  read-only endpoints. There is no coverage measurement, no type checking and
+  no tests for error cases.
+  \item \textbf{Free hosting tier.} The Render Free instance sleeps after
+  about 15 minutes without traffic, so the first request after that takes
+  noticeably longer while the service wakes up. Free-tier conditions can
+  also change over time.
+  \item \textbf{Single production environment.} There is no staging
+  environment or manual approval step before production, and the
+  development tools (pytest, Ruff) are installed in the production build
+  because a single \texttt{requirements.txt} is used.
+  \item \textbf{No mandatory review.} Because the project is individual, the
+  ruleset requires 0 approvals. In a team, at least one approval from
+  another member should be required in addition to the checks.
+  \item \textbf{Git history.} The pull request contains a commit
+  (\texttt{8ebfd15}) whose message does not match its content (screenshots),
+  and the test fix (\texttt{76038b4}) has the non-descriptive message
+  \emph{added}. The history was left as it was so that it matches the
+  captured evidence. Staging files by explicit path would have avoided this.
+  \item \textbf{Deployment evidence.} The public endpoint response
+  (Figure~\ref{fig:fig19-public-endpoint}) is shown as verbatim
+  \texttt{curl} output instead of a browser screenshot.
+\end{itemize}
 
 \end{document}
