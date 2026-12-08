@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a5c">
+  <title>Bienestar YT — Perfil</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app.html">Bienestar YT</a>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <section class="card">
+      <h1>Perfil</h1>
+      <dl class="kv">
+        <dt>Correo</dt><dd id="email"></dd>
+        <dt>Seudónimo</dt><dd id="pseudonym"></dd>
+        <dt>Rol</dt><dd id="role"></dd>
+      </dl>
+    </section>
+
+    <section class="card hidden" id="consent-card">
+      <h2>¿Quién puede ver mis datos?</h2>
+      <p class="muted">Por defecto nadie ve tus datos de bienestar. Puedes autorizar a un
+        profesional verificado de la universidad; te verá solo por tu seudónimo y puedes
+        retirar el permiso cuando quieras. Si autorizas a alguien y respondes que has tenido
+        pensamientos de hacerte daño, se le avisará.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Profesional</th><th>Cargo</th><th>Unidad</th><th>Acceso</th></tr></thead>
+          <tbody id="pros-body"></tbody>
+        </table>
+      </div>
+      <p class="msg" id="msg-consent" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card hidden" id="request-card">
+      <h2>Solicitar rol profesional</h2>
+      <p class="muted">Solo para psicólogos/as u otros profesionales de salud de la universidad.
+        Un administrador verificará tu título en la consulta pública de la SENESCYT antes de
+        aprobar. Mientras la solicitud esté pendiente no tendrás acceso a datos de estudiantes.</p>
+      <div id="my-requests" class="stack"></div>
+      <form id="form-request" novalidate>
+        <label for="senescyt">Número de registro SENESCYT</label>
+        <input id="senescyt" type="text" required maxlength="40" placeholder="1027-2019-2081234">
+        <label for="cargo">Cargo</label>
+        <input id="cargo" type="text" required maxlength="120" placeholder="Psicólogo/a clínico/a">
+        <label for="unidad">Unidad</label>
+        <input id="unidad" type="text" required maxlength="120" placeholder="Bienestar Estudiantil">
+        <label for="justif">Justificación (opcional)</label>
+        <textarea id="justif" rows="3" maxlength="1000"></textarea>
+        <button class="block" type="submit">Enviar solicitud</button>
+        <p class="msg" id="msg-request" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="disclaimer">
+    Esta aplicación no diagnostica ni reemplaza la atención profesional.
+  </footer>
+  <script type="module" src="/js/profile.js"></script>
+</body>
+</html>

@@ -10,12 +10,22 @@ from app.models import (
     AuditLog,
     Identity,
     ProfessionalAllowlist,
+    ProfessionalRequest,
     Role,
     RoleSource,
     User,
+    utcnow,
 )
 from app.roles import audit, set_role, user_by_email
-from app.schemas import AdminUserOut, AllowlistIn, AllowlistOut, AuditOut
+from app.routers.professional import request_out
+from app.schemas import (
+    AdminUserOut,
+    AllowlistIn,
+    AllowlistOut,
+    AuditOut,
+    ProfessionalRequestOut,
+    RejectIn,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 require_admin = require_roles(Role.admin)
@@ -194,3 +204,89 @@ def list_audit(
         )
         for a in rows
     ]
+
+
+# --- Solicitudes de rol profesional (SENESCYT) -------------------------------
+
+
+def _pending_or_404(db: Session, request_id: int) -> ProfessionalRequest:
+    r = db.get(ProfessionalRequest, request_id)
+    if r is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Solicitud no encontrada")
+    if r.status != "pending":
+        raise HTTPException(status.HTTP_409_CONFLICT, "La solicitud ya fue revisada")
+    return r
+
+
+@router.get("/professional-requests", response_model=list[ProfessionalRequestOut])
+def list_requests(
+    status_filter: str | None = Query(None, alias="status"),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin),
+):
+    q = select(ProfessionalRequest).order_by(ProfessionalRequest.created_at.desc())
+    if status_filter:
+        q = q.where(ProfessionalRequest.status == status_filter)
+    return [request_out(r, admin_view=True, db=db) for r in db.scalars(q)]
+
+
+@router.post(
+    "/professional-requests/{request_id}/approve",
+    response_model=ProfessionalRequestOut,
+)
+def approve_request(
+    request_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    r = _pending_or_404(db, request_id)
+    user = db.get(User, r.user_id)
+    if user is None or user.role != Role.student:
+        raise HTTPException(status.HTTP_409_CONFLICT, "El usuario ya no es estudiante")
+    r.status = "approved"
+    r.reviewed_by = admin.id
+    r.reviewed_at = utcnow()
+    set_role(
+        db,
+        user,
+        Role.professional,
+        RoleSource.request,
+        actor_id=admin.id,
+        reason=f"request {r.id} approved (SENESCYT {r.senescyt_registro})",
+    )
+    audit(
+        db,
+        "professional_request_approve",
+        actor_id=admin.id,
+        target=user.pseudonym_id,
+        detail={"request_id": r.id},
+    )
+    db.commit()
+    return request_out(r, admin_view=True, db=db)
+
+
+@router.post(
+    "/professional-requests/{request_id}/reject",
+    response_model=ProfessionalRequestOut,
+)
+def reject_request(
+    request_id: int,
+    body: RejectIn,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    r = _pending_or_404(db, request_id)
+    r.status = "rejected"
+    r.reviewed_by = admin.id
+    r.reviewed_at = utcnow()
+    r.motivo = body.motivo
+    user = db.get(User, r.user_id)
+    audit(
+        db,
+        "professional_request_reject",
+        actor_id=admin.id,
+        target=user.pseudonym_id if user else None,
+        detail={"request_id": r.id, "motivo": body.motivo},
+    )
+    db.commit()
+    return request_out(r, admin_view=True, db=db)

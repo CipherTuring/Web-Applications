@@ -3,42 +3,100 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a5c">
   <title>Bienestar YT</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/app.html">Bienestar YT</a>
-    <nav>
-      <a href="/admin.html" id="nav-admin" class="hidden">Administración</a>
-      <button class="link" id="logout" type="button">Cerrar sesión</button>
-    </nav>
+    <nav id="nav"></nav>
   </header>
   <main>
     <section class="card">
       <h1 id="hello">Hola</h1>
-      <p>Tu rol: <span class="badge" id="role"></span></p>
-      <p class="muted">Tu identificador en la plataforma es
-        <strong id="pseudonym"></strong>. Tus datos de bienestar se guardan con
-        este seudónimo, separados de tu correo.</p>
+      <p>Tu rol: <span class="badge" id="role"></span>
+        · Seudónimo: <strong id="pseudonym"></strong></p>
+      <p class="muted">Tus datos de bienestar se guardan con este seudónimo,
+        separados de tu correo.</p>
     </section>
 
-    <section class="card" id="next-student">
-      <h2>Próximamente</h2>
-      <p class="muted">Aquí aparecerán el cuestionario inicial (PHQ-9 / GAD-7),
-        tus check-ins y tus tendencias.</p>
-    </section>
+    <!-- Estudiante -->
+    <div id="student" class="hidden">
+      <div id="banners"></div>
 
-    <section class="card hidden" id="next-professional">
+      <div class="grid">
+        <section class="card">
+          <h2>Hoy</h2>
+          <p id="today-text" class="muted"></p>
+          <div class="actions" id="today-actions"></div>
+        </section>
+        <section class="card">
+          <h2>Tu línea base</h2>
+          <p><span class="badge" id="quality"></span></p>
+          <p class="muted" id="quality-text"></p>
+          <div class="progress" aria-hidden="true"><span id="calib-bar" style="width:0"></span></div>
+          <p class="muted" id="calib-text"></p>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top:1.25rem">
+        <h2>Alertas activas</h2>
+        <div id="alerts" class="stack"></div>
+      </section>
+
+      <section class="card">
+        <h2>Tendencias (últimos 60 días)</h2>
+        <div class="chart-box"><canvas id="chart-scales"></canvas></div>
+        <div class="chart-box" style="height:180px; margin-top:1rem"><canvas id="chart-sleep"></canvas></div>
+        <p class="muted" style="font-size:0.85rem">Los puntos huecos son días que el motor
+          marcó como atípicos: no entran en tu línea base, para que un mal momento no se
+          vuelva tu "normal".</p>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Cuestionarios PHQ-9 / GAD-7</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Fase</th><th>PHQ-9</th><th>GAD-7</th></tr></thead>
+              <tbody id="screenings"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Tiempo de reacción</h2>
+          <div class="chart-box" style="height:180px"><canvas id="chart-rt"></canvas></div>
+          <p class="muted" id="rt-empty">Aún no has jugado. <a href="/game.html">Probar el juego</a></p>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top:1.25rem">
+        <h2>Para ti</h2>
+        <div id="interventions" class="actions"></div>
+      </section>
+    </div>
+
+    <!-- Profesional / admin -->
+    <section class="card hidden" id="professional">
       <h2>Panel profesional</h2>
-      <p class="muted">Tu cuenta está verificada como profesional. Aquí verás a
-        los estudiantes que te den su consentimiento.</p>
+      <p class="muted">Tu cuenta está verificada como profesional. Solo verás a los
+        estudiantes que te den su consentimiento, identificados por seudónimo.</p>
+      <a class="btn" href="/professional.html">Abrir panel profesional</a>
+    </section>
+    <section class="card hidden" id="admin">
+      <h2>Administración</h2>
+      <p class="muted">Gestiona la lista blanca, las solicitudes de rol profesional y la auditoría.</p>
+      <a class="btn" href="/admin.html">Abrir administración</a>
     </section>
   </main>
   <footer class="disclaimer">
     Esta aplicación no diagnostica ni reemplaza la atención profesional.
     En una emergencia llama al <strong>911</strong>.
   </footer>
+  <script src="/vendor/chart.umd.min.js"></script>
   <script type="module" src="/js/home.js"></script>
 </body>
 </html>

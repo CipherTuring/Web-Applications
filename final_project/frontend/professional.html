@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a5c">
+  <title>Bienestar YT — Panel profesional</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app.html">Bienestar YT</a>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <section class="card">
+      <h1>Panel profesional</h1>
+      <p class="muted">Solo aparecen los estudiantes que te dieron su consentimiento, por
+        seudónimo. Cada consulta queda registrada en la auditoría.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Seudónimo</th><th>Alertas abiertas</th><th>Detectores</th><th>Último check-in</th><th></th></tr></thead>
+          <tbody id="patients"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="detail" class="hidden">
+      <section class="card">
+        <h2>Estudiante <span id="d-pseudo"></span></h2>
+        <p>Línea base: <span class="badge" id="d-quality"></span></p>
+        <p class="muted" id="d-quality-text"></p>
+        <div class="progress" aria-hidden="true"><span id="d-calib-bar" style="width:0"></span></div>
+        <p class="muted" id="d-calib-text"></p>
+      </section>
+      <section class="card">
+        <h2>Alertas</h2>
+        <div id="d-alerts" class="stack"></div>
+      </section>
+      <section class="card">
+        <h2>Tendencias</h2>
+        <div class="chart-box"><canvas id="pchart-scales"></canvas></div>
+        <div class="chart-box" style="height:180px; margin-top:1rem"><canvas id="pchart-sleep"></canvas></div>
+      </section>
+      <section class="card">
+        <h2>PHQ-9 / GAD-7</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Fase</th><th>PHQ-9</th><th>GAD-7</th></tr></thead>
+            <tbody id="d-screenings"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="disclaimer">
+    Las alertas son señales de tendencia, no diagnósticos.
+  </footer>
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script type="module" src="/js/professional.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a5c">
+  <title>Bienestar YT — Check-in</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app.html">Bienestar YT</a>
+    <nav id="nav"></nav>
+  </header>
+  <main class="narrow" style="max-width:560px">
+    <form id="form" class="card" novalidate>
+      <h1>Check-in de hoy</h1>
+      <p class="muted">¿Cómo te fue hoy? Mueve cada barra. Toma unos 2 minutos.</p>
+      <div id="sliders"></div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <button class="block" type="submit">Guardar check-in</button>
+    </form>
+
+    <section class="card hidden" id="done">
+      <h1>¡Listo!</h1>
+      <p id="done-text"></p>
+      <div id="done-alerts" class="stack"></div>
+      <div class="actions">
+        <a class="btn" href="/game.html">Juego de reacción (1 min)</a>
+        <a class="btn secondary" href="/app.html">Ver mis tendencias</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/checkin.js"></script>
+</body>
+</html>

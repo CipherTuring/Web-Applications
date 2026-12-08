@@ -1,4 +1,4 @@
-import { api, el, getMe, logout, ROLE_LABEL } from "./api.js";
+import { api, el, requireUser, ROLE_LABEL } from "./api.js";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (ts) => (ts ? new Date(ts + "Z").toLocaleString("es-EC") : "—");
@@ -71,14 +71,61 @@ async function loadAudit() {
   );
 }
 
-async function refresh() {
-  await Promise.all([loadAllowlist(), loadUsers(), loadAudit()]);
+const REQ_STATUS = { pending: "Pendiente", approved: "Aprobada", rejected: "Rechazada" };
+
+function reqMsg(text, kind = "error") {
+  $("msg-req").textContent = text;
+  $("msg-req").className = `msg ${kind}`;
 }
 
-const me = await getMe();
-if (!me) location.replace("/");
-else if (me.role !== "admin") location.replace("/app.html");
-else await refresh();
+async function loadRequests() {
+  const rows = await api("/api/admin/professional-requests");
+  $("req-body").replaceChildren(
+    ...(rows.length ? rows.map((r) =>
+      el("tr", {},
+        el("td", {}, fmt(r.created_at)),
+        el("td", {}, r.email ?? ""),
+        el("td", {}, r.senescyt_registro),
+        el("td", {}, `${r.cargo} / ${r.unidad}`),
+        el("td", {}, r.justificacion ?? ""),
+        el("td", {}, REQ_STATUS[r.status] ?? r.status, r.motivo ? ` (${r.motivo})` : ""),
+        el("td", {}, r.status === "pending"
+          ? el("span", { class: "actions", style: "margin:0" },
+            el("button", {
+              class: "small", type: "button",
+              onclick: async () => {
+                if (!confirm(`¿Verificaste el registro SENESCYT de ${r.email}? Se aprobará el rol profesional.`)) return;
+                try {
+                  await api(`/api/admin/professional-requests/${r.id}/approve`, { method: "POST" });
+                  reqMsg("Solicitud aprobada", "ok");
+                  await refresh();
+                } catch (e) { reqMsg(e.message); }
+              },
+            }, "Aprobar"),
+            el("button", {
+              class: "small danger", type: "button",
+              onclick: async () => {
+                const motivo = prompt("Motivo del rechazo:");
+                if (!motivo) return;
+                try {
+                  await api(`/api/admin/professional-requests/${r.id}/reject`,
+                    { method: "POST", body: { motivo } });
+                  reqMsg("Solicitud rechazada", "ok");
+                  await refresh();
+                } catch (e) { reqMsg(e.message); }
+              },
+            }, "Rechazar"))
+          : ""),
+      )) : [el("tr", {}, el("td", { colspan: "7", class: "muted" }, "No hay solicitudes."))]),
+  );
+}
+
+async function refresh() {
+  await Promise.all([loadRequests(), loadAllowlist(), loadUsers(), loadAudit()]);
+}
+
+const me = await requireUser(["admin"]);
+if (me) await refresh();
 
 $("form-allow").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -99,4 +146,3 @@ $("form-allow").addEventListener("submit", async (ev) => {
   }
 });
 
-$("logout").addEventListener("click", logout);

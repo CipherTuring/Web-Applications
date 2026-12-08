@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a5c">
+  <title>Bienestar YT — Apoyo</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app.html">Bienestar YT</a>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <section class="card" id="breathing">
+      <h1>Respiración guiada</h1>
+      <p class="muted">Inhala 4 segundos, sostén 4 y exhala 6. Sigue el círculo durante unos minutos.</p>
+      <div class="breath" id="breath" aria-hidden="true"></div>
+      <p class="breath-label" id="breath-label" aria-live="polite"></p>
+      <div class="actions" style="justify-content:center">
+        <button type="button" id="breath-btn">Empezar</button>
+      </div>
+    </section>
+
+    <h2>Tarjetas de psicoeducación</h2>
+    <div class="cards" id="cards"></div>
+  </main>
+  <footer class="disclaimer">
+    Contenido orientativo: no reemplaza la atención profesional.
+    <a href="/crisis.html">Ayuda urgente</a>
+  </footer>
+  <script type="module" src="/js/cards.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b3261e">
+  <title>Bienestar YT — Ayuda urgente</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app.html">Bienestar YT</a>
+    <nav><a href="/app.html">Volver al inicio</a></nav>
+  </header>
+  <main class="narrow" style="max-width:600px">
+    <section class="banner danger hidden" id="from-intake">
+      <h2>Gracias por tu sinceridad</h2>
+      <p>Una de tus respuestas indica que has tenido pensamientos de hacerte daño.
+        No tienes que pasar por esto solo/a: hablar con alguien ayuda, y hay personas
+        disponibles ahora mismo.</p>
+    </section>
+
+    <section class="card">
+      <h1>Ayuda urgente</h1>
+      <p><strong>Si estás en peligro inmediato, llama al 911.</strong></p>
+      <ul class="resources" id="resources">
+        <!-- Respaldo estático por si no hay conexión con la API -->
+        <li><div class="contact">911</div><strong>ECU 911 — Emergencias</strong>
+          <div class="muted">Atención inmediata las 24 horas.</div></li>
+      </ul>
+      <p class="muted" style="font-size:0.85rem">Mientras esperas: respira lento, aléjate de
+        cualquier objeto con el que puedas hacerte daño y busca a una persona de confianza.</p>
+      <div class="actions">
+        <a class="btn" href="/cards.html#breathing">Ejercicio de respiración</a>
+        <a class="btn secondary" href="/app.html">Volver al inicio</a>
+      </div>
+    </section>
+  </main>
+  <footer class="disclaimer">
+    Esta aplicación no diagnostica ni reemplaza la atención profesional.
+  </footer>
+  <script type="module" src="/js/crisis.js"></script>
+</body>
+</html>

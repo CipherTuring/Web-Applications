@@ -4,19 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bienestar YT — Administración</title>
+  <meta name="theme-color" content="#1f7a5c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/app.html">Bienestar YT</a>
-    <nav>
-      <a href="/app.html">Inicio</a>
-      <button class="link" id="logout" type="button">Cerrar sesión</button>
-    </nav>
+    <nav id="nav"></nav>
   </header>
   <main>
     <section class="card">
-      <h1>Lista blanca de profesionales</h1>
+      <h1>Solicitudes de rol profesional</h1>
+      <p class="muted">Antes de aprobar, verifica el número de registro en la
+        consulta pública de títulos
+        de la SENESCYT. Para rechazar hay que indicar un motivo.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Correo</th><th>SENESCYT</th><th>Cargo / unidad</th><th>Justificación</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="req-body"></tbody>
+        </table>
+      </div>
+      <p class="msg" id="msg-req" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h2>Lista blanca de profesionales</h2>
       <p class="muted">Los correos de esta lista entran como profesionales.
         Si la persona ya tiene cuenta de estudiante, se promueve de inmediato.</p>
       <form id="form-allow" class="row" novalidate>

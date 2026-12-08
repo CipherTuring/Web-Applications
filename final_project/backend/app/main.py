@@ -1,3 +1,4 @@
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -7,8 +8,13 @@ from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.config import get_settings
-from app.db import Base, engine
-from app.routers import admin, auth
+from app.db import Base, SessionLocal, engine
+from app.engine.service import seed_normative
+from app.routers import admin, auth, professional, support, wellbeing
+
+# En Windows el registro puede mapear .js a text/plain y romper los módulos ES.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 CSRF_HEADER = "x-requested-with"
@@ -33,12 +39,15 @@ async def lifespan(_: FastAPI):
         or len(settings.jwt_secret) < 32
     ):
         raise RuntimeError("Define un JWT_SECRET de al menos 32 caracteres")
-    # Etapa 1: creación directa de tablas. Se migrará a Alembic más adelante.
+    # Creación directa de tablas (solo se agregan tablas nuevas, nunca se
+    # alteran las existentes, así que un volumen de Postgres previo sigue sirviendo).
     Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        seed_normative(db)
     yield
 
 
-app = FastAPI(title="Bienestar YT", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Bienestar YT", version="1.0.0", lifespan=lifespan)
 
 
 @app.middleware("http")
@@ -62,6 +71,9 @@ def health():
 
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(wellbeing.router)
+app.include_router(support.router)
+app.include_router(professional.router)
 
 if FRONTEND_DIR:
     app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

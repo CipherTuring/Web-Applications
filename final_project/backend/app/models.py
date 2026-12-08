@@ -1,4 +1,4 @@
-"""Modelo de datos — Etapa 1: identidad, acceso y auditoría.
+"""Modelo de datos: identidad y acceso, datos de bienestar, motor y consentimiento.
 
 Todas las fechas se guardan como UTC "naive" para comportarse igual en
 PostgreSQL y en SQLite (usado en las pruebas).
@@ -6,16 +6,20 @@ PostgreSQL y en SQLite (usado en las pruebas).
 
 import enum
 import secrets
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import (
     JSON,
     Boolean,
+    Date,
     DateTime,
     Enum,
+    Float,
     ForeignKey,
     Integer,
     String,
+    Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -109,3 +113,144 @@ class AuditLog(Base):
     target: Mapped[str | None] = mapped_column(String(254))
     ts: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
     detail: Mapped[dict | None] = mapped_column(JSON)
+
+
+# --------------------------------------------------------------------------
+# Datos de bienestar (referencian user_id, nunca el correo)
+# --------------------------------------------------------------------------
+
+
+class IntakeScreening(Base):
+    """Tamizaje PHQ-9 + GAD-7. Los totales se calculan en el servidor."""
+
+    __tablename__ = "intake_screenings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    local_date: Mapped[date] = mapped_column(Date)
+    phq9_items: Mapped[list] = mapped_column(JSON)
+    gad7_items: Mapped[list] = mapped_column(JSON)
+    phq9: Mapped[int] = mapped_column(Integer)
+    phq9_item9: Mapped[int] = mapped_column(Integer)
+    gad7: Mapped[int] = mapped_column(Integer)
+    phase: Mapped[str] = mapped_column(String(20))  # intake|fin_calibracion|seguimiento
+
+
+class Checkin(Base):
+    """Check-in diario (uno por día local; el segundo reemplaza al primero)."""
+
+    __tablename__ = "checkins"
+    __table_args__ = (UniqueConstraint("user_id", "local_date"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    local_date: Mapped[date] = mapped_column(Date)
+    mood: Mapped[float] = mapped_column(Float)
+    anxiety: Mapped[float] = mapped_column(Float)
+    sleep_hours: Mapped[float] = mapped_column(Float)
+    social: Mapped[float] = mapped_column(Float)
+    stress: Mapped[float] = mapped_column(Float)
+    excluded_from_baseline: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class CognitiveResult(Base):
+    __tablename__ = "cognitive_results"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    game: Mapped[str] = mapped_column(String(32))
+    rt_mean: Mapped[float] = mapped_column(Float)  # ms
+    errors: Mapped[int] = mapped_column(Integer)
+    duration: Mapped[float] = mapped_column(Float)  # s
+
+
+# --------------------------------------------------------------------------
+# Motor de anomalías e intervenciones
+# --------------------------------------------------------------------------
+
+
+class Baseline(Base):
+    """Foto de la última línea base calculada (kind: movil | referencia)."""
+
+    __tablename__ = "baselines"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    metric: Mapped[str] = mapped_column(String(20), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(12), primary_key=True)
+    median: Mapped[float] = mapped_column(Float)
+    mad: Mapped[float] = mapped_column(Float)
+    window_days: Mapped[int] = mapped_column(Integer)
+    quality: Mapped[str] = mapped_column(String(16))
+    w_personal: Mapped[float] = mapped_column(Float)
+    calibrated_at: Mapped[date | None] = mapped_column(Date)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class NormativeReference(Base):
+    __tablename__ = "normative_reference"
+
+    metric: Mapped[str] = mapped_column(String(20), primary_key=True)
+    median: Mapped[float] = mapped_column(Float)
+    mad: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(200))
+
+
+class Alert(Base):
+    __tablename__ = "alerts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    ts: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    detector: Mapped[str] = mapped_column(String(16))  # nivel|cambio|tendencia|crisis
+    score: Mapped[float | None] = mapped_column(Float)
+    metrics_triggered: Mapped[list] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(12), default="active")
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class Intervention(Base):
+    __tablename__ = "interventions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    alert_id: Mapped[int | None] = mapped_column(ForeignKey("alerts.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    type: Mapped[str] = mapped_column(String(32))
+    shown_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    completed: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+# --------------------------------------------------------------------------
+# Rol profesional y consentimiento
+# --------------------------------------------------------------------------
+
+
+class ProfessionalRequest(Base):
+    __tablename__ = "professional_requests"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    senescyt_registro: Mapped[str] = mapped_column(String(40))
+    cargo: Mapped[str] = mapped_column(String(120))
+    unidad: Mapped[str] = mapped_column(String(120))
+    justificacion: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime)
+    motivo: Mapped[str | None] = mapped_column(Text)
+
+
+class Consent(Base):
+    """El estudiante (user_id) autoriza a un profesional a ver sus datos."""
+
+    __tablename__ = "consents"
+    __table_args__ = (UniqueConstraint("user_id", "professional_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    professional_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    granted: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)

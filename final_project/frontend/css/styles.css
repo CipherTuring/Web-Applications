@@ -131,3 +131,92 @@ footer.disclaimer {
   padding: 1rem;
   border-top: 1px solid var(--border);
 }
+
+/* ---------------------------------------------------------------------
+   Etapas 2-5
+   --------------------------------------------------------------------- */
+:root { --warn: #9a6400; --warn-bg: #fff6e0; --danger-bg: #fdecea; }
+
+.topbar nav { flex-wrap: wrap; }
+.topbar nav a.active { color: var(--primary); font-weight: 600; }
+.topbar nav a.crisis-link { color: var(--danger); font-weight: 600; }
+
+.grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.grid > .card { margin-bottom: 0; }
+.stack > * + * { margin-top: 0.75rem; }
+
+.banner { border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.25rem; border: 1px solid; }
+.banner.warn { background: var(--warn-bg); border-color: #f0d9a0; color: #5c3d00; }
+.banner.danger { background: var(--danger-bg); border-color: #f3b8b2; color: #6b1510; }
+.banner.info { background: #e5f2ed; border-color: #bfe0d3; color: var(--primary-dark); }
+.banner h2, .banner h3 { margin-top: 0; }
+
+.badge.confiable { background: #e5f2ed; color: var(--primary-dark); }
+.badge.comprometida { background: var(--warn-bg); color: var(--warn); }
+.badge.insuficiente, .badge.calibrando { background: #eef0f2; color: #4a5560; }
+.badge.crisis, .badge.nivel { background: var(--danger-bg); color: var(--danger); }
+.badge.cambio, .badge.tendencia { background: var(--warn-bg); color: var(--warn); }
+
+.btn { display: inline-block; text-decoration: none; background: var(--primary); color: #fff;
+  font-weight: 600; border-radius: 8px; padding: 0.65rem 1rem; }
+.btn:hover { background: var(--primary-dark); }
+.btn.secondary { background: #e5f2ed; color: var(--primary-dark); }
+.btn.danger { background: var(--danger); }
+.actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.75rem; }
+
+.progress { height: 8px; background: #e6ebe9; border-radius: 999px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--primary); }
+
+.chart-box { position: relative; height: 260px; }
+
+/* Cuestionarios */
+fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; }
+legend { font-weight: 600; margin-bottom: 0.5rem; }
+.question { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+.question p { margin: 0 0 0.5rem; }
+.options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.options label { font-weight: 400; margin: 0; display: flex; align-items: center; gap: 0.35rem;
+  border: 1px solid var(--border); border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; }
+.options input:checked + span { font-weight: 600; color: var(--primary-dark); }
+.options label:has(input:checked) { border-color: var(--primary); background: #e5f2ed; }
+
+/* Sliders */
+.slider { padding: 0.5rem 0; }
+.slider label { display: flex; justify-content: space-between; }
+.slider output { font-weight: 700; color: var(--primary); }
+input[type="range"] { width: 100%; accent-color: var(--primary); }
+.scale-hint { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+
+textarea, input[type="number"], select {
+  width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 8px;
+  font: inherit; background: #fff;
+}
+
+/* Juego */
+#game-canvas { width: 100%; max-width: 640px; aspect-ratio: 16 / 9; border-radius: var(--radius);
+  display: block; margin: 0 auto; cursor: pointer; touch-action: manipulation; }
+
+/* Tarjetas y respiración */
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cards .card { margin: 0; }
+.cards ul { padding-left: 1.1rem; margin: 0.5rem 0 0; }
+.cards .card.highlight { border-color: var(--primary); box-shadow: 0 0 0 3px rgb(31 122 92 / 0.15); }
+.breath { width: 160px; height: 160px; margin: 1rem auto; border-radius: 50%;
+  background: radial-gradient(circle, #8fd1b8, var(--primary)); transform: scale(0.6); }
+.breath.running { animation: breathe 14s ease-in-out infinite; }
+@keyframes breathe {
+  0% { transform: scale(0.6); }
+  28.5% { transform: scale(1); }   /* inhala 4 s */
+  57% { transform: scale(1); }     /* sostén 4 s */
+  100% { transform: scale(0.6); }  /* exhala 6 s */
+}
+@media (prefers-reduced-motion: reduce) { .breath.running { animation-duration: 28s; } }
+.breath-label { text-align: center; font-weight: 600; min-height: 1.5em; }
+
+.resources { list-style: none; padding: 0; }
+.resources li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+.resources .contact { font-size: 1.35rem; font-weight: 700; color: var(--danger); }
+
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; }

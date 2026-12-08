@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f7a5c">
+  <title>Bienestar YT — Cuestionario</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/app.html">Bienestar YT</a>
+    <nav id="nav"></nav>
+  </header>
+  <main>
+    <section class="card">
+      <h1 id="title">Cuestionario inicial</h1>
+      <p class="muted" id="intro">Antes de empezar necesitamos saber cómo estás. Son 16 preguntas
+        (PHQ-9 y GAD-7), cuestionarios validados que se usan en todo el mundo. Tus respuestas
+        ayudan a que el sistema no tome un mal momento como tu "normal".</p>
+      <p class="muted"><strong>Durante las últimas 2 semanas</strong>, ¿con qué frecuencia le han
+        molestado los siguientes problemas?</p>
+    </section>
+
+    <form id="form" class="card" novalidate>
+      <fieldset id="phq">
+        <legend>PHQ-9</legend>
+      </fieldset>
+      <fieldset id="gad">
+        <legend>GAD-7</legend>
+      </fieldset>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <button class="block" type="submit">Enviar respuestas</button>
+    </form>
+
+    <section class="card hidden" id="result">
+      <h2>Gracias</h2>
+      <dl class="kv">
+        <dt>PHQ-9</dt><dd id="r-phq"></dd>
+        <dt>GAD-7</dt><dd id="r-gad"></dd>
+      </dl>
+      <p class="muted" id="r-text"></p>
+      <div class="actions">
+        <a class="btn" href="/checkin.html" id="r-next">Hacer mi primer check-in</a>
+        <a class="btn secondary" href="/app.html">Ir al inicio</a>
+      </div>
+    </section>
+  </main>
+  <footer class="disclaimer">
+    Estos cuestionarios no son un diagnóstico. Si te sientes en peligro, llama al <strong>911</strong>.
+  </footer>
+  <script type="module" src="/js/intake.js"></script>
+</body>
+</html>
